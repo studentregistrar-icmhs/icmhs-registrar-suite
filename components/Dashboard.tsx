@@ -1049,7 +1049,7 @@ export default function Dashboard({
             <div style={styles.cardHead}>
               <h2 style={styles.h2}>Status Ledger</h2>
               <span style={styles.cardNote}>
-                canonical status per student (conflicts auto-resolved) · May–Aug 2026
+                canonical status per student (conflicts auto-resolved) · {termLabel}
               </span>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>

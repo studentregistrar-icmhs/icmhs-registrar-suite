@@ -1,19 +1,17 @@
 import { fetchSheetRows } from "./googleSheets";
 import { Campus, LAYOUT_FOR_WRITE } from "./parse";
+import { MAIN_ROSTER_RANGE, NAKURU_ROSTER_RANGE } from "./rosterRange";
 
 export type RowLocation = { campus: Campus; sheetRowNumber: number; rawRow: any[] };
 
-// Ranges must reach column AD: AA/AB/AC hold the Sept-Dec 2026 "live-column"
-// term's status/validity/date-reported (see lib/terms.ts), and AD holds the
-// standalone Graduation Cohort tag (see lib/graduationCohort.ts) — neither
-// would be readable from rawRow if the range stopped short of them, which is
-// exactly why the Sept-Dec status couldn't be read/edited before AA/AB/AC
-// were added here, and would be the same problem for cohort tagging if AD
-// isn't included too. Write calls in lib/writeStatus.ts already address
+// Ranges must reach every term's status/validity/date-reported column and the
+// Graduation Cohort column, or they wouldn't be readable from rawRow. The end
+// column is derived from lib/terms.ts (see lib/rosterRange.ts), so adding a
+// new term widens it automatically. Write calls in lib/writeStatus.ts address
 // columns by letter, not by rawRow index, so they aren't affected by this.
 const TABS: { campus: Campus; range: string; admissionCol: number }[] = [
-  { campus: "MAIN", range: "MAIN CAMPUS!A:AD", admissionCol: 1 },
-  { campus: "NAKURU", range: "NAKURU CAMPUS!A:AD", admissionCol: 1 },
+  { campus: "MAIN", range: MAIN_ROSTER_RANGE, admissionCol: 1 },
+  { campus: "NAKURU", range: NAKURU_ROSTER_RANGE, admissionCol: 1 },
 ];
 
 /**

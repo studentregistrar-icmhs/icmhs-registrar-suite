@@ -7,6 +7,7 @@ import { inheritedTerminalFlags } from "./statusLog";
 import { columnIndex } from "./columns";
 import { loadTermData } from "./loadTermData";
 import { GRADUATION_COHORT_COLUMN } from "./graduationCohort";
+import { MAIN_ROSTER_RANGE, NAKURU_ROSTER_RANGE } from "./rosterRange";
 
 // The one status the validity-date field applies to — see lib/terms.ts's
 // validityColumn. Read off STATUS_LABEL rather than hardcoding the string,
@@ -697,8 +698,8 @@ export async function bulkTagGraduationCohort(
   rows: { admissionNo: string; cohortYear: string }[]
 ): Promise<{ ok: true; results: CohortTagOutcome[] }> {
   const [mainRows, nakuruRows, logRows] = await Promise.all([
-    fetchSheetRows("MAIN CAMPUS!A:AD"),
-    fetchSheetRows("NAKURU CAMPUS!A:AD"),
+    fetchSheetRows(MAIN_ROSTER_RANGE),
+    fetchSheetRows(NAKURU_ROSTER_RANGE),
     fetchSheetRows("STATUS LOG!A:D").catch(() => []),
   ]);
 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchSheetRows } from "@/lib/googleSheets";
 import { parseCampusRows } from "@/lib/parse";
+import { MAIN_ROSTER_RANGE, NAKURU_ROSTER_RANGE } from "@/lib/rosterRange";
 import { getCurrentUserFromRequest, canAccessCampus, canAccessDepartment, canAccessCourse } from "@/lib/auth/currentUser";
 
 export async function GET(req: NextRequest) {
@@ -11,8 +12,8 @@ export async function GET(req: NextRequest) {
   if (q.length < 2) return NextResponse.json({ results: [] });
 
   const [mainRows, nakuruRows] = await Promise.all([
-    fetchSheetRows("MAIN CAMPUS!A:AD"),
-    fetchSheetRows("NAKURU CAMPUS!A:AD"),
+    fetchSheetRows(MAIN_ROSTER_RANGE),
+    fetchSheetRows(NAKURU_ROSTER_RANGE),
   ]);
   const students = [
     ...parseCampusRows(mainRows, "MAIN"),

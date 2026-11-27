@@ -61,3 +61,19 @@ needed, this is the same schema.
   `app/deferments/deferments.css`, scoped under a `.deferments-scope`
   wrapper (via `app/deferments/layout.js`) instead of styling `html,body`
   globally, so it can't bleed into the dashboard's own pages.
+
+## Adding a new semester (checklist)
+
+1. **Google Sheet** — on BOTH `MAIN CAMPUS` and `NAKURU CAMPUS`, add three
+   headers in the next free columns after the previous term (and after the
+   Graduation Cohort column, `AD`): `<TERM> STATUS`, `<TERM> VALIDITY`,
+   `<TERM> DATE REPORTED`. Jan–Apr 2027 uses **AE / AF / AG**.
+2. **Code** — add one entry to `TERMS` in `lib/terms.ts` with those column
+   letters. Roster read ranges, the deferment status mirror, the reports page,
+   the term picker and the dashboard label all follow from that entry.
+3. **Add the new intake's students** to the roster tabs (Intake/Year such as
+   `JAN - 2027`).
+4. **Dashboard** — open the new term as an admin and run **Carry forward** to copy
+   Graduated / Dropped / Completed from the previous term (safe to re-run).
+5. **Accounts** — HOD/term-scoped accounts need the new term ticked in
+   Manage Accounts, otherwise they won't see it.

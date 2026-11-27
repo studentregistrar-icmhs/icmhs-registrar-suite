@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { TERMS } from "@/lib/terms";
+import { TERMS, getCurrentTermSlug } from "@/lib/terms";
 import { getReportingTrend } from "@/lib/reportingTrend";
 import ReportingTrendChart from "@/components/ReportingTrendChart";
 import { getCurrentUser, canAccessTerm } from "@/lib/auth/currentUser";
@@ -17,15 +17,17 @@ export default async function ReportsPage() {
   const me = getCurrentUser();
   if (!me) redirect("/login");
 
-  // Currently only Sept-Dec 2026 is set up with a dateReportedColumn — this
-  // picks whichever configured term comes first, so a future term set up
-  // the same way (see lib/terms.ts) starts showing up here automatically,
-  // with no change needed to this page. A term-scoped account that can't
+  // Any live-column term with a dateReportedColumn is reportable (see
+  // lib/terms.ts), with no change needed to this page. A term-scoped account that can't
   // see that term at all gets the same "not available" state as a term
   // with no dateReportedColumn — there's nothing to report on for them.
-  const reportableTerm = TERMS.find(
+  const reportable = TERMS.filter(
     (t) => t.source.kind === "live-column" && t.source.dateReportedColumn && canAccessTerm(me, t.slug)
   );
+  // Prefer the current semester; otherwise the most recently added one — so
+  // a new term shows up here on its own and the report never sticks on an old term.
+  const currentSlug = getCurrentTermSlug();
+  const reportableTerm = reportable.find((t) => t.slug === currentSlug) ?? reportable[reportable.length - 1];
   const campusFilter = me.campusScope !== "ALL" ? me.campusScope : undefined;
   const departmentFilter = me.departmentScope ?? undefined;
   const courseFilter = me.courseScope ?? undefined;

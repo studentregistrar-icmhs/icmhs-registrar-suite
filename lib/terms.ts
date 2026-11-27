@@ -40,6 +40,17 @@ export const TERMS: TermConfig[] = [
     // made — this is never a value the user types in themselves.
     source: { kind: "live-column", column: "AA", validityColumn: "AB", dateReportedColumn: "AC" },
   },
+  {
+    slug: "jan-apr-2027",
+    label: "Jan – Apr 2027",
+    // Same single-column layout as Sept-Dec 2026. AA/AB/AC belong to Sept-Dec
+    // 2026 and AD is the standalone Graduation Cohort column, so this term
+    // takes the next three free columns: AE (status), AF (lecture-card
+    // validity date), AG (auto-stamped date reported). Add the headers
+    // "JAN-APR 2027 STATUS", "JAN-APR 2027 VALIDITY" and "JAN-APR 2027 DATE
+    // REPORTED" to AE:AG on BOTH MAIN CAMPUS and NAKURU CAMPUS.
+    source: { kind: "live-column", column: "AE", validityColumn: "AF", dateReportedColumn: "AG" },
+  },
   // Previous years land here once their Excel files are parsed, e.g.:
   // {
   //   slug: "jan-apr-2025",
@@ -102,7 +113,15 @@ export function getTermPeriod(term: TermConfig): { year: number; endMonth: numbe
   if (term.source.kind === "live-legacy") {
     return { year, endMonth: term.source.block === "flagsJanApr" ? 4 : 8 };
   }
-  if (term.source.kind === "live-statuslog" || term.source.kind === "live-column") {
+  if (term.source.kind === "live-column") {
+    // Single-column terms cover any trimester, so read the period off the
+    // slug (jan-apr-2027 ends in April, not December) — otherwise students
+    // from the later May/Sept intakes of the same year would be counted in
+    // this term's roster before they had joined.
+    const endMonth = term.slug.startsWith("jan-apr") ? 4 : term.slug.startsWith("may-aug") ? 8 : 12;
+    return { year, endMonth };
+  }
+  if (term.source.kind === "live-statuslog") {
     return { year, endMonth: 12 };
   }
   return null;

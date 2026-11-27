@@ -1,4 +1,5 @@
 import { fetchSheetRows } from "./googleSheets";
+import { MAIN_ROSTER_RANGE, NAKURU_ROSTER_RANGE } from "./rosterRange";
 import { parseCampusRows } from "./parse";
 import { getDepartment } from "./departments";
 
@@ -18,8 +19,8 @@ export type CourseInfo = { code: string; name: string; department: string };
  */
 export async function listKnownCourses(): Promise<CourseInfo[]> {
   const [mainRows, nakuruRows] = await Promise.all([
-    fetchSheetRows("MAIN CAMPUS!A:AD"),
-    fetchSheetRows("NAKURU CAMPUS!A:AD"),
+    fetchSheetRows(MAIN_ROSTER_RANGE),
+    fetchSheetRows(NAKURU_ROSTER_RANGE),
   ]);
   const students = [...parseCampusRows(mainRows, "MAIN"), ...parseCampusRows(nakuruRows, "NAKURU")];
 

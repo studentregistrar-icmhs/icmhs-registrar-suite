@@ -6,7 +6,7 @@ import { canViewContacts } from "@/lib/contacts/access";
 import { redactDefermentRows } from "@/lib/contacts/redact";
 // updateDefermentStatusInSheet (writes to the "STATUS LOG" tab) is no longer
 // called here — as of Sept-Dec 2026 that tab is retired in favour of the
-// single status column (CAMPUS_STATUS_MIRROR_COLUMN) on the campus tabs
+// current term's status column (see lib/terms.ts) on the campus tabs
 // themselves, written below. The function still exists in lib/googleSheets.ts
 // if you ever need it again.
 

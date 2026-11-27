@@ -441,7 +441,7 @@ function Letterhead() {
           <div className="sub">Imperial College of Medical and Health Sciences</div>
         </div>
       </div>
-      <div className="ref">Form ICMHS-AD/14<br />Session 2026</div>
+      <div className="ref">Form ICMHS-AD/14<br />Session {new Date().getFullYear()}</div>
     </div>
   );
 }

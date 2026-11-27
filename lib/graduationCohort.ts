@@ -6,8 +6,8 @@
  * exactly one cohort value per student, not one per term.
  *
  * Placed right after the Sept-Dec 2026 term's AA/AB/AC (status/validity/
- * date-reported) columns — appended at the end, so it doesn't shift or
- * touch any existing column. If you add this column to the live sheet at a
+ * date-reported) columns. Later terms (Jan-Apr 2027: AE/AF/AG) sit to its
+ * right, so it doesn't shift or touch any existing column. If you add this column to the live sheet at a
  * different letter, update it here (nowhere else needs to change).
  */
 export const GRADUATION_COHORT_COLUMN = "AD";

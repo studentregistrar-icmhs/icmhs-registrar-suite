@@ -1,4 +1,5 @@
 import { google } from "googleapis";
+import { getTerm, getCurrentTermSlug } from "./terms";
 
 /**
  * Client against the same Google Sheet the deferment app uses. Reuses
@@ -249,12 +250,11 @@ export async function lookupStudentByAdmissionNumber(
 // Setup, once per new term:
 //   1. In the Sheet, add a header column on BOTH MAIN CAMPUS and NAKURU
 //      CAMPUS (same column letter on both), e.g. "SEPT-DEC 2026 STATUS".
-//   2. Set CAMPUS_STATUS_MIRROR_COLUMN in your environment variables to
-//      that column's letter (e.g. "AA").
-//   3. Update lib/terms.ts' entry for the term to the same column letter.
+//   2. Add the term's entry to lib/terms.ts with that column letter. The
+//      deferment mirror writes to the CURRENT term's column automatically
+//      (CAMPUS_STATUS_MIRROR_COLUMN is no longer used).
 //
-// If CAMPUS_STATUS_MIRROR_COLUMN isn't set, this is a no-op. Failures here
-// never block an approval — they're caught and logged, same as before.
+// Failures here never block an approval — they're caught and logged.
 // ---------------------------------------------------------------------------
 
 const CAMPUS_TAB_BY_NAME: Record<string, string> = {
@@ -267,9 +267,12 @@ export async function mirrorDefermentStatusToCampusTab(
   admissionNumber: string,
   statusText: string
 ): Promise<{ skipped: boolean; found?: boolean; sheet?: string; row?: number; reason?: string }> {
-  const mirrorColumn = process.env.CAMPUS_STATUS_MIRROR_COLUMN;
+  // The status column of the CURRENT term (lib/terms.ts), so a new semester
+  // needs no environment change. CAMPUS_STATUS_MIRROR_COLUMN is no longer read.
+  const currentTerm = getTerm(getCurrentTermSlug());
+  const mirrorColumn = currentTerm?.source.kind === "live-column" ? currentTerm.source.column : undefined;
   if (!mirrorColumn) {
-    return { skipped: true, reason: "CAMPUS_STATUS_MIRROR_COLUMN not set" };
+    return { skipped: true, reason: "current term has no status column" };
   }
 
   const tabName = CAMPUS_TAB_BY_NAME[campus];
